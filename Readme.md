@@ -70,3 +70,5 @@ $$P(X = k) = \binom{k + r - 1}{k} p^r (1-p)^k$$
 | Media | r(1-p) / p |
 | Varianza | r(1-p) / p² |
 | Desviación estándar | √(r(1-p) / p²) |
+| Asimetría (α₃) | (2-p) / √(r(1-p)) |
+| Curtosis (α₄) | 3 + p² / (r(1-p)) + 6/r |
