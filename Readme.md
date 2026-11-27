@@ -61,14 +61,14 @@ La distribución binomial negativa modela el número de fracasos *k* antes de ob
 
 **Función de masa de probabilidad:**
 
-$$P(X = k) = \binom{k + r - 1}{k} p^r (1-p)^k$$
+$$P(X = k) = \binom{k - 1}{r-1} p^r (1-p)^{k-r}$$
 
 **Estadísticas:**
 
 | Estadístico | Fórmula |
 | --- | --- |
-| Media | r(1-p) / p |
-| Varianza | r(1-p) / p² |
-| Desviación estándar | √(r(1-p) / p²) |
-| Asimetría (α₃) | (2-p) / √(r(1-p)) |
-| Curtosis (α₄) | 3 + p² / (r(1-p)) + 6/r |
+| Media | $\frac{r}{p}$ |
+| Varianza | $\frac{r(1-p)}{p^2}$ |
+| Desviación estándar | $\frac{\sqrt{r(1-p)}}{p}$ |
+| Asimetría ($\alpha_3$) | $\frac{2-p}{\sqrt{r(1-p)}}$ |
+| Curtosis ($\alpha_4$) | $3+\frac{p^2}{r(1-p)}+\frac{6}{r}$ |
