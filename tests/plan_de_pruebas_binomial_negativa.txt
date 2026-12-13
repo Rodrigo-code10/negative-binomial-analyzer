@@ -1,0 +1,130 @@
+================================================================================
+PLAN DE PRUEBAS MANUALES - ANALIZADOR DE DISTRIBUCIÓN BINOMIAL NEGATIVA
+================================================================================
+Instrucciones:
+1. Ejecuta la aplicación con: python main.py
+2. Ingresa los datos de cada caso y presiona "Calcular".
+3. Verifica que los números en las tarjetas, las barras resaltadas en la gráfica
+   y los mensajes de error coincidan con lo indicado abajo.
+
+--------------------------------------------------------------------------------
+SECCIÓN 1: PRUEBAS DE CÁLCULOS Y GRÁFICAS (r = 3, p = 0.5)
+--------------------------------------------------------------------------------
+Nota: Para TODOS los casos de la Sección 1 (r = 3, p = 0.5), los estadísticos
+en las tarjetas inferiores SIEMPRE deben dar exactamente:
+  - Media:           6.0000
+  - Varianza:        6.0000
+  - Desv. estándar:  2.4495
+  - Asimetría:       1.2247
+  - Curtosis:        5.1667
+
+[CASO 1.1] Probabilidad exacta: P(X = k)
+  - Entrada:   r = 3, p = 0.5, Tipo = "P(X = k)", k = 5
+  - Resultado: Tarjeta "P(X = 5)" = 0.187500
+  - Gráfica:   Barras desde k = 3 hasta aprox. k = 15.
+               SOLO la barra en k = 5 debe aparecer en color naranja (#ffb86c);
+               el resto en azul/morado (#4b56b8).
+
+[CASO 1.2] Acumulada estricta: P(X < k)
+  - Entrada:   r = 3, p = 0.5, Tipo = "P(X < k)", k = 5
+  - Resultado: Tarjeta "P(X < 5)" = 0.312500
+  - Gráfica:   Barras resaltadas en naranja: k = 3 y k = 4.
+
+[CASO 1.3] Acumulada inclusiva: P(X <= k)
+  - Entrada:   r = 3, p = 0.5, Tipo = "P(X ≤ k)", k = 5
+  - Resultado: Tarjeta "P(X ≤ 5)" = 0.500000
+  - Gráfica:   Barras resaltadas en naranja: k = 3, 4 y 5.
+
+[CASO 1.4] Cola derecha estricta: P(X > k)
+  - Entrada:   r = 3, p = 0.5, Tipo = "P(X > k)", k = 5
+  - Resultado: Tarjeta "P(X > 5)" = 0.500000
+  - Gráfica:   Barras resaltadas en naranja: desde k = 6 en adelante.
+
+[CASO 1.5] Cola derecha inclusiva: P(X >= k)
+  - Entrada:   r = 3, p = 0.5, Tipo = "P(X ≥ k)", k = 5
+  - Resultado: Tarjeta "P(X ≥ 5)" = 0.687500
+  - Gráfica:   Barras resaltadas en naranja: desde k = 5 en adelante.
+
+--------------------------------------------------------------------------------
+SECCIÓN 2: PRUEBAS DE INTERVALOS (r = 3, p = 0.5, k1 = 3, k2 = 6)
+--------------------------------------------------------------------------------
+Selecciona Tipo = "Intervalo  k1 … k2", k1 = 3, k2 = 6.
+
+[CASO 2.1] Intervalo cerrado: k1 <= X <= k2
+  - Resultado: Tarjeta "P(3 ≤ X ≤ 6)" = 0.656250
+  - Gráfica:   Barras resaltadas en naranja: k = 3, 4, 5 y 6.
+
+[CASO 2.2] Intervalo abierto: k1 < X < k2
+  - Resultado: Tarjeta "P(3 < X < 6)" = 0.375000
+  - Gráfica:   Barras resaltadas en naranja: k = 4 y 5.
+
+[CASO 2.3] Intervalo semiabierto izquierdo: k1 < X <= k2
+  - Resultado: Tarjeta "P(3 < X ≤ 6)" = 0.531250
+  - Gráfica:   Barras resaltadas en naranja: k = 4, 5 y 6.
+
+[CASO 2.4] Intervalo semiabierto derecho: k1 <= X < k2
+  - Resultado: Tarjeta "P(3 ≤ X < 6)" = 0.500000
+  - Gráfica:   Barras resaltadas en naranja: k = 3, 4 y 5.
+
+--------------------------------------------------------------------------------
+SECCIÓN 3: PRUEBA CON OTROS PARÁMETROS (r = 2, p = 0.25)
+--------------------------------------------------------------------------------
+[CASO 3.1] Verificación general con otra distribución
+  - Entrada:   r = 2, p = 0.25, Tipo = "P(X = k)", k = 4
+  - Resultados esperados:
+      * P(X = 4):        0.105469
+      * Media:           8.0000
+      * Varianza:        24.0000
+      * Desv. estándar:  4.8990
+      * Asimetría:       1.4289
+      * Curtosis:        6.0417
+  - Gráfica:   Distribución más alargada hacia la derecha (hasta aprox. k = 27).
+               SOLO la barra en k = 4 debe estar resaltada en naranja.
+
+--------------------------------------------------------------------------------
+SECCIÓN 4: CASOS DE ERROR, VALIDACIÓN Y LÍMITES (ESTABILIDAD)
+--------------------------------------------------------------------------------
+
+[ERROR 4.1] Intervalo invertido (k1 > k2)
+  - Entrada:   Tipo = "Intervalo  k1 … k2", k1 = 8, k2 = 4 -> Clic en "Calcular"
+  - Comportamiento esperado:
+      * Debe aparecer una ventana emergente de advertencia (QMessageBox).
+      * Título:  "Datos inválidos"
+      * Mensaje: "k1 debe ser menor o igual que k2."
+      * La aplicación NO debe cerrarse ni modificar la gráfica anterior.
+
+[LÍMITE 4.2] Intervalo con k1 == k2 (r = 3, p = 0.5, k1 = 4, k2 = 4)
+  - Con "k1 ≤ X ≤ k2":
+      * Resultado: 0.187500 | Gráfica: solo barra k = 4 en naranja.
+  - Con "k1 < X < k2", "k1 < X ≤ k2", o "k1 ≤ X < k2":
+      * Resultado: 0.000000 | Gráfica: NINGUNA barra en naranja (todas azules).
+
+[VALIDACIÓN 4.3] Intentar ingresar k < r
+  - Acción:    Cambia r = 10 e intenta escribir o bajar k a 5.
+  - Comportamiento esperado:
+      * El campo k (y k1, k2) se ajusta automáticamente a mínimo 10.
+      * El sistema impide ingresar un valor menor que r.
+
+[VALIDACIÓN 4.4] Intentar ingresar parámetros fuera de rango (r <= 0, p <= 0, p >= 1)
+  - Acción:    Intenta escribir r = 0, p = 0.0000 o p = 1.0000.
+  - Comportamiento esperado:
+      * r se mantiene entre 1 y 1000.
+      * p se mantiene entre 0.0001 y 0.9999 (evitando división por cero en
+        asimetría y curtosis).
+
+[ESTABILIDAD 4.5] Botón "Limpiar" y clics repetidos
+  - Acción:    Presiona "Calcular" y, mientras las barras se animan, presiona
+               "Limpiar". Repite 2 o 3 veces.
+  - Comportamiento esperado:
+      * La animación se detiene limpiamente sin errores.
+      * Los campos vuelven a valores por defecto (r=3, p=0.5, k=5).
+      * Todas las tarjetas vuelven a "—".
+      * La gráfica muestra el texto "Aquí irá la gráfica".
+
+[ESTABILIDAD 4.6] Valores grandes (prueba de carga)
+  - Entrada:   r = 50, p = 0.2, Tipo = "P(X = k)", k = 250
+  - Comportamiento esperado:
+      * La app calcula y grafica sin trabarse ni cerrarse inesperadamente.
+      * La gráfica se limita automáticamente a un máximo de 300 barras desde r
+        para mantener un buen rendimiento.
+================================================================================
