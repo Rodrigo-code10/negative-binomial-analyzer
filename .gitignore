@@ -1,7 +1,6 @@
-@"
+Set-Content -Path .gitignore -Encoding utf8 -Value @"
 __pycache__/
 *.py[cod]
-*$py.class
 build/
 dist/
 *.spec
@@ -9,4 +8,4 @@ dist/
 venv/
 env/
 .pytest_cache/
-"@ | Out-File -FilePath .gitignore -Encoding utf8
+"@
