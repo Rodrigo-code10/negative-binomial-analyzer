@@ -1,11 +1,8 @@
-
 import sys
 
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation
 from PySide6.QtWidgets import QApplication
-
-from src.interfaz import Ventana, ESTILO
-
+from src.interface import Ventana, ESTILO
 
 def main():
     app = QApplication(sys.argv)

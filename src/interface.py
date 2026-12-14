@@ -3,12 +3,14 @@
 from PySide6.QtCore import Qt, QEasingCurve, QVariantAnimation
 from PySide6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QGroupBox,
-    QHBoxLayout, QLabel, QMessageBox, QPushButton, QSpinBox, QStackedWidget,
+    QHBoxLayout, QLabel, QMessageBox, QPushButton, QSpinBox, QStackedWidget, QTabWidget,
     QVBoxLayout, QWidget,
 )
 
 from . import distribution as dist
 from .plotter import GraficaPMF
+from .plotter import GraficaPMF
+from .plotter_forma import GraficaForma
 
 R_MIN, R_MAX = 1, 1000
 K_MAX = 10000
@@ -82,6 +84,14 @@ QFrame#tarjeta {
 QFrame#tarjeta[activa="true"] { border: 1px solid #7c8cff; }
 QLabel#tarjeta_titulo { color: #8a8fb0; font-size: 12px; }
 QLabel#tarjeta_valor  { color: #ffffff; font-size: 20px; font-weight: 700; }
+
+QTabWidget::pane { border: none; }
+QTabBar::tab {
+    background: #2c2f48; color: #c9cdf0;
+    padding: 6px 14px; margin-right: 4px;
+    border-top-left-radius: 8px; border-top-right-radius: 8px;
+}
+QTabBar::tab:selected { background: #6c7bff; color: #ffffff; }
 """
 
 
@@ -251,7 +261,13 @@ class Ventana(QWidget):
         self.caja_grafica = QGroupBox("Gráfica")
         self.lay_grafica = QVBoxLayout(self.caja_grafica)
         self.grafica = GraficaPMF()
-        self.lay_grafica.addWidget(self.grafica)
+        self.grafica_asim = GraficaForma("asimetria")
+        self.grafica_curt = GraficaForma("curtosis")
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self.grafica, "Distribución")
+        self.tabs.addTab(self.grafica_asim, "Asimetría")
+        self.tabs.addTab(self.grafica_curt, "Curtosis")
+        self.lay_grafica.addWidget(self.tabs)
         principal.addWidget(self.caja_grafica, 2)
 
         self.limpiar()
@@ -300,7 +316,10 @@ class Ventana(QWidget):
             k_max = k2
 
         mu = dist.media(r, p)
+        var = dist.varianza(r, p)
         sigma = dist.desv_estandar(r, p)
+        a3 = dist.alfa_3(r, p)
+        a4 = dist.alfa_4(r, p)
 
         #rango de la grafica(desde r hasta cubrir k y la cola principal)
         hasta = max(k_max + 2, int(mu + 4 * sigma))
@@ -311,11 +330,13 @@ class Ventana(QWidget):
         self.t_prob.set_titulo(titulo)
         self.t_prob.animar_valor(prob)
         self.t_media.animar_valor(mu)
-        self.t_var.animar_valor(dist.varianza(r, p))
+        self.t_var.animar_valor(var)
         self.t_desv.animar_valor(sigma)
-        self.t_asim.animar_valor(dist.alfa_3(r, p))
-        self.t_curt.animar_valor(dist.alfa_4(r, p))
-        self.grafica.graficar(xs, ys, resaltar)
+        self.t_asim.animar_valor(a3)
+        self.t_curt.animar_valor(a4)
+        self.grafica.graficar(xs, ys, resaltar, mu, var, sigma)
+        self.grafica_asim.graficar(xs, ys, mu, sigma, a3, a4)
+        self.grafica_curt.graficar(xs, ys, mu, sigma, a3, a4)
 
     def limpiar(self):
         self.spin_r.setValue(3)
@@ -330,3 +351,5 @@ class Ventana(QWidget):
             t.reset()
         self.t_prob.set_titulo("Probabilidad")
         self.grafica.limpiar()
+        self.grafica_asim.limpiar()
+        self.grafica_curt.limpiar()
