@@ -2,14 +2,16 @@ import matplotlib
 matplotlib.use("QtAgg")
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
-
+from matplotlib.patches import Patch
+from matplotlib.lines import Line2D
 from PySide6.QtCore import QEasingCurve, QVariantAnimation
 
 BG_CARD = "#222436"
 COLOR_BARRA = "#4b56b8"
 COLOR_K = "#ffb86c"
 COLOR_TEXTO = "#c9cdf0"
-
+COLOR_MEDIA = "#50fa7b"
+COLOR_SIGMA = "#8be9fd"
 
 class GraficaPMF(FigureCanvas):
 
@@ -47,7 +49,7 @@ class GraficaPMF(FigureCanvas):
             self._anim.stop()
         self._estilo_vacio()
 
-    def graficar(self, xs, ys, resaltar, duracion=900):
+    def graficar(self, xs, ys, resaltar, media, varianza, sigma, duracion=900):
         if self._anim:
             self._anim.stop()
         self.ax.clear()
@@ -57,6 +59,31 @@ class GraficaPMF(FigureCanvas):
         barras = self.ax.bar(xs, [0] * len(xs), color=colores, width=0.8)
         self.ax.set_ylim(0, (max(ys) or 1) * 1.18)
         self.ax.set_xlim(xs[0] - 1, xs[-1] + 1)
+
+        # Banda de media ± desviación estándar y línea de la media
+        self.ax.axvspan(media - sigma, media + sigma,
+                        color=COLOR_SIGMA, alpha=0.12, zorder=0)
+        self.ax.axvline(media, color=COLOR_MEDIA, linewidth=1.6,
+                        linestyle="--", zorder=3)
+        for borde in (media - sigma, media + sigma):
+            self.ax.axvline(borde, color=COLOR_SIGMA, linewidth=1.0,
+                            linestyle=":", zorder=3)
+
+        handles = [
+            Line2D([0], [0], color=COLOR_MEDIA, linestyle="--",
+                   label=f"Media μ = {media:.4f}"),
+            Patch(facecolor=COLOR_SIGMA, alpha=0.3,
+                  label=f"Desv. estándar σ = {sigma:.4f}"),
+            Patch(facecolor="none", edgecolor="none",
+                  label=f"Varianza σ² = {varianza:.4f}"),
+        ]
+        leg = self.ax.legend(handles=handles, loc="upper right",
+                             frameon=True, fontsize=8.5)
+        leg.get_frame().set_facecolor("#2a2d45")
+        leg.get_frame().set_edgecolor("#3a3d5c")
+        for t in leg.get_texts():
+            t.set_color(COLOR_TEXTO)
+
         self.fig.tight_layout()
 
         def paso(t):
